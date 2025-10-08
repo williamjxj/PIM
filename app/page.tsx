@@ -2,68 +2,14 @@
 
 import type React from "react"
 import { useState, useEffect, useCallback, useMemo } from "react"
-import { initializeApp } from "firebase/app"
-import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth"
-import {
-  getFirestore,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  onSnapshot,
-  collection,
-  query,
-  serverTimestamp,
-} from "firebase/firestore"
+import { supabase } from "../lib/supabase"
+import { useSupabase } from "../lib/useSupabase"
 import { performSearch, translateText as translateTextAction, fetchFinancialData } from "./actions"
 
-// Firebase Hook
-const useFirebase = () => {
-  const [db, setDb] = useState<any>(null)
-  const [userId, setUserId] = useState<string | null>(null)
-  const [isAuthReady, setIsAuthReady] = useState(false)
-
-  useEffect(() => {
-    const firebaseConfig = {
-      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-      authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-      storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-      appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    }
-
-    if (!firebaseConfig.apiKey) {
-      console.warn("Firebase configuration is missing")
-      setIsAuthReady(true)
-      return
-    }
-
-    try {
-      const app = initializeApp(firebaseConfig)
-      const firestoreDb = getFirestore(app)
-      const auth = getAuth(app)
-      setDb(firestoreDb)
-
-      const unsubscribe = onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          setUserId(user.uid)
-          setIsAuthReady(true)
-        } else {
-          const anonymousUser = await signInAnonymously(auth)
-          setUserId(anonymousUser.user.uid)
-          setIsAuthReady(true)
-        }
-      })
-
-      return () => unsubscribe()
-    } catch (e) {
-      console.error("Firebase initialization failed:", e)
-      setIsAuthReady(true)
-    }
-  }, [])
-
-  return { db, userId, isAuthReady }
+// Supabase Hook (replaces Firebase)
+const useSupabaseAuth = () => {
+  const { user, isAuthReady } = useSupabase()
+  return { user, userId: user?.id || null, isAuthReady }
 }
 
 // Custom Message Component
@@ -243,73 +189,114 @@ const HeroHeader = ({ setMessage }: { setMessage: (msg: { text: string; type: st
 }
 
 // Task Manager Component
-const TaskManager = ({ db, userId, isAuthReady }: { db: any; userId: string | null; isAuthReady: boolean }) => {
+const TaskManager = ({ userId, isAuthReady }: { userId: string | null; isAuthReady: boolean }) => {
   const [tasks, setTasks] = useState<any[]>([])
   const [newTaskText, setNewTaskText] = useState("")
   const [newTaskType, setNewTaskType] = useState("task")
-  const collectionPath = `pim_suite/users/${userId}/daily_tasks_and_notes`
 
   useEffect(() => {
-    if (db && userId && isAuthReady) {
-      const q = query(collection(db, collectionPath))
+    if (userId && isAuthReady) {
+      // Subscribe to real-time changes
+      const channel = supabase
+        .channel('daily_tasks_and_notes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'daily_tasks_and_notes',
+            filter: `user_id=eq.${userId}`
+          },
+          (payload) => {
+            // Refetch all tasks when any change occurs
+            fetchTasks()
+          }
+        )
+        .subscribe()
 
-      const unsubscribe = onSnapshot(
-        q,
-        (snapshot) => {
-          const tasksData = snapshot.docs
-            .map((doc) => ({
-              id: doc.id,
-              ...doc.data(),
-            }))
-            .sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0))
+      // Initial fetch
+      fetchTasks()
 
-          setTasks(tasksData)
-        },
-        (error) => {
-          console.error("Error fetching tasks: ", error)
-        },
-      )
-
-      return () => unsubscribe()
+      return () => {
+        supabase.removeChannel(channel)
+      }
     }
-  }, [db, userId, isAuthReady, collectionPath])
+  }, [userId, isAuthReady])
+
+  const fetchTasks = async () => {
+    if (!userId) return
+
+    try {
+      const { data, error } = await supabase
+        .from('daily_tasks_and_notes')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        console.error('Error fetching tasks:', error)
+        return
+      }
+
+      setTasks(data || [])
+    } catch (error) {
+      console.error('Error fetching tasks:', error)
+    }
+  }
 
   const addTask = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newTaskText.trim() || !db) return
+    if (!newTaskText.trim() || !userId) return
 
     try {
-      await addDoc(collection(db, collectionPath), {
-        text: newTaskText.trim(),
-        type: newTaskType,
-        completed: newTaskType === "task" ? false : null,
-        createdAt: serverTimestamp(),
-        userId: userId,
-      })
+      const { error } = await supabase
+        .from('daily_tasks_and_notes')
+        .insert({
+          text: newTaskText.trim(),
+          type: newTaskType,
+          completed: newTaskType === "task" ? false : null,
+          user_id: userId,
+        })
+
+      if (error) {
+        console.error("Error adding task:", error)
+        return
+      }
+
       setNewTaskText("")
     } catch (e) {
-      console.error("Error adding document: ", e)
+      console.error("Error adding task:", e)
     }
   }
 
   const toggleComplete = async (task: any) => {
-    if (!db || task.type !== "task") return
+    if (task.type !== "task") return
     try {
-      const taskRef = doc(db, collectionPath, task.id)
-      await updateDoc(taskRef, {
-        completed: !task.completed,
-      })
+      const { error } = await supabase
+        .from('daily_tasks_and_notes')
+        .update({ completed: !task.completed })
+        .eq('id', task.id)
+
+      if (error) {
+        console.error("Error updating task:", error)
+      }
     } catch (e) {
-      console.error("Error updating document: ", e)
+      console.error("Error updating task:", e)
     }
   }
 
   const deleteItem = async (id: string) => {
-    if (!db) return
     try {
-      await deleteDoc(doc(db, collectionPath, id))
+      const { error } = await supabase
+        .from('daily_tasks_and_notes')
+        .delete()
+        .eq('id', id)
+
+      if (error) {
+        console.error("Error deleting task:", error)
+      }
     } catch (e) {
-      console.error("Error deleting document: ", e)
+      console.error("Error deleting task:", e)
     }
   }
 
@@ -884,7 +871,7 @@ const Translator = () => {
 // Main App Component
 export default function App() {
   const [activeFeature, setActiveFeature] = useState("tasks")
-  const { db, userId, isAuthReady } = useFirebase()
+  const { userId, isAuthReady } = useSupabaseAuth()
   const [message, setMessage] = useState<{ text: string; type: string } | null>(null)
 
   const tabs = [
@@ -901,7 +888,7 @@ export default function App() {
   const renderFeature = () => {
     switch (activeFeature) {
       case "tasks":
-        return <TaskManager db={db} userId={userId} isAuthReady={isAuthReady} />
+        return <TaskManager userId={userId} isAuthReady={isAuthReady} />
       case "social":
         return <SocialHub />
       case "calendar":
@@ -917,7 +904,7 @@ export default function App() {
       case "map":
         return <AddressConverter setMessage={setMessage} />
       default:
-        return <TaskManager db={db} userId={userId} isAuthReady={isAuthReady} />
+        return <TaskManager userId={userId} isAuthReady={isAuthReady} />
     }
   }
 

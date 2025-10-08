@@ -82,19 +82,13 @@ A comprehensive personal dashboard application that centralizes essential daily 
 ### Required
 - `GEMINI_API_KEY` - Get from [Google AI Studio](https://makersuite.google.com/app/apikey)
   - **Important**: Do NOT use `NEXT_PUBLIC_` prefix to keep the API key secure on the server
-
-### Optional (for Firebase features)
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Your Supabase anonymous key
 
 ## 🔒 Security
 
 - All Gemini API calls are made through server actions to keep the API key secure
-- Firebase authentication uses anonymous sign-in for privacy
+- Supabase authentication uses anonymous sign-in for privacy
 - All user data is scoped to individual user IDs
 - No sensitive data is stored in localStorage
 
@@ -121,8 +115,8 @@ Fully responsive layout that works on:
 - **Framework**: Next.js 15 with App Router
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **Database**: Firebase Firestore
-- **Authentication**: Firebase Auth (Anonymous)
+- **Database**: Supabase PostgreSQL
+- **Authentication**: Supabase Auth (Anonymous)
 - **AI**: Google Gemini API (via server actions)
 - **Fonts**: Geist Sans & Geist Mono
 
