@@ -68,6 +68,8 @@ Provide clear naming and description for each Supabase-related environment varia
 - **FR-005**: Provide brief setup instructions in the README describing where to obtain Supabase credentials (project URL, anon/public key, service role key if applicable) and how to populate `.env.local` for local dev.
 - **FR-006**: Define consistent variable names for use in local, CI, and hosting environments (documented), e.g., SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_R2_BUCKET (names are examples; see Assumptions).
 
+  - Note: `SUPABASE_SERVICE_ROLE_KEY` should be documented as OPTIONAL and explicitly marked for server-side or CI usage only. The spec must include a security note advising never to expose or commit this key and to avoid using it in client-side code.
+
 ### Key Entities *(include if feature involves data)*
 
 - **SupabaseConfig**: A conceptual entity representing the set of environment values required to connect to Supabase services. Key attributes:
@@ -91,11 +93,39 @@ Provide clear naming and description for each Supabase-related environment varia
 - Names suggested for environment variables (e.g., `SUPABASE_URL`, `SUPABASE_ANON_KEY`) are acceptable; update if you have a different naming convention.
 - Secret distribution (how developers obtain live keys) is out of scope — assume the team will share credentials via secure channels (Vault, encrypted messaging, or private docs).
 
+## Clarifications
+
+### Session 2025-10-14
+
+- Q: Should the spec require inclusion of a Supabase service-role key by default? → A: Option B (Mark `SUPABASE_SERVICE_ROLE_KEY` optional; document as server/CI only and include a prominent security note).  
+
+- Q: Which canonical env var naming convention should we use? → A: Option A (Use standard `SUPABASE_*` names such as `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_R2_BUCKET`).
+
+- Q: Which Supabase services should be supported by default in samples/docs? → A: Option A (Include DB/Auth anon key, optional service-role key server/CI-only, and R2 bucket).
+
+
+
 ## Deliverables
 
 - Add or update `.env.sample` in the repository root listing the required Supabase variables and placeholder values.
 - Add a short section to `README.md` (or `R2_SETUP.md` if preferred) with setup steps to populate `.env.local` and mention `.gitignore` expectations.
 - Ensure the code reads variables from the environment and logs clear warnings when missing.
+
+- Update `R2_SETUP.md` with a concise R2 configuration snippet and reference to the `SUPABASE_R2_BUCKET` variable so developers can complete object storage setup.
+
+
+Suggested `.env.sample` entries (placeholders only):
+
+```bash
+SUPABASE_URL="https://your-project.supabase.co"
+SUPABASE_ANON_KEY="public-anon-key-placeholder"
+# Optional - server/CI only
+SUPABASE_SERVICE_ROLE_KEY="service-role-key-placeholder"
+# Optional - R2 / object storage bucket name
+SUPABASE_R2_BUCKET="my-r2-bucket"
+```
+
+Include a README snippet showing how to copy `.env.sample` to `.env.local` and populate real values. Emphasize the security guidance for `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Security & Privacy Considerations
 
