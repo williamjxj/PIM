@@ -188,6 +188,48 @@ const HeroHeader = ({ setMessage }: { setMessage: (msg: { text: string; type: st
   )
 }
 
+// Simple Landing / Marketing Component
+const Landing = ({ onEnter }: { onEnter: () => void }) => {
+  return (
+    <div className="bg-gradient-to-b from-white via-gray-50 to-gray-100 p-12 text-center">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-5xl font-extrabold tracking-tight text-gray-900 sm:text-6xl">PIM — Personal Information Manager</h1>
+        <p className="mt-4 text-xl text-gray-600">
+          A fast, privacy-minded personal dashboard that brings tasks, calendar, media and notes together in one
+          interface.
+        </p>
+
+        <div className="mt-8 flex justify-center gap-4">
+          <button
+            onClick={onEnter}
+            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl shadow hover:bg-blue-700 transition"
+          >
+            Open Dashboard
+          </button>
+          <a href="#features" className="px-6 py-3 border border-gray-300 rounded-xl text-gray-700">
+            Learn more
+          </a>
+        </div>
+
+        <div id="features" className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6 px-4">
+          <div className="p-6 bg-white rounded-xl shadow text-left">
+            <h3 className="text-lg font-semibold">Tasks & Notes</h3>
+            <p className="mt-2 text-sm text-gray-500">Create, manage and sync your daily tasks and reminders.</p>
+          </div>
+          <div className="p-6 bg-white rounded-xl shadow text-left">
+            <h3 className="text-lg font-semibold">Calendar</h3>
+            <p className="mt-2 text-sm text-gray-500">Quick glance of today and upcoming events.</p>
+          </div>
+          <div className="p-6 bg-white rounded-xl shadow text-left">
+            <h3 className="text-lg font-semibold">Media & News</h3>
+            <p className="mt-2 text-sm text-gray-500">Embed videos, read headlines and stay informed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Task Manager Component
 const TaskManager = ({ userId, isAuthReady }: { userId: string | null; isAuthReady: boolean }) => {
   const [tasks, setTasks] = useState<any[]>([])
@@ -872,6 +914,7 @@ const Translator = () => {
 // Main App Component
 export default function App() {
   const [activeFeature, setActiveFeature] = useState("tasks")
+  const [showLanding, setShowLanding] = useState(true)
   const { userId, isAuthReady } = useSupabaseAuth()
   const [message, setMessage] = useState<{ text: string; type: string } | null>(null)
 
@@ -917,28 +960,35 @@ export default function App() {
     return `${base} text-gray-600 hover:bg-gray-100 border-b border-gray-200`
   }
 
+  const enterDashboard = () => setShowLanding(false)
+
   return (
     <div className="min-h-screen bg-gray-100 p-4 font-sans">
       <CustomMessage message={message?.text} type={message?.type} onClose={() => setMessage(null)} />
-      <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
-        <HeroHeader setMessage={setMessage} />
 
-        <nav className="flex bg-gray-200 shadow-md overflow-x-auto">
-          {tabs.map((tab) => (
-            <button key={tab.id} onClick={() => setActiveFeature(tab.id)} className={getTabClasses(tab.id, tab.color)}>
-              <span className="inline">{tab.icon} </span>
-              <span className="hidden sm:inline">{tab.name}</span>
-              <span className="sm:hidden text-sm block">{tab.name.split(" ")[0]}</span>
-            </button>
-          ))}
-        </nav>
+      {showLanding ? (
+        <Landing onEnter={enterDashboard} />
+      ) : (
+        <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
+          <HeroHeader setMessage={setMessage} />
 
-        <main className="p-6 md:p-10">{renderFeature()}</main>
+          <nav className="flex bg-gray-200 shadow-md overflow-x-auto">
+            {tabs.map((tab) => (
+              <button key={tab.id} onClick={() => setActiveFeature(tab.id)} className={getTabClasses(tab.id, tab.color)}>
+                <span className="inline">{tab.icon} </span>
+                <span className="hidden sm:inline">{tab.name}</span>
+                <span className="sm:hidden text-sm block">{tab.name.split(" ")[0]}</span>
+              </button>
+            ))}
+          </nav>
 
-        <footer className="p-4 text-center text-gray-400 text-xs border-t">
-          <p>Built as a single-file React application. Persistent data uses **Firestore**.</p>
-        </footer>
-      </div>
+          <main className="p-6 md:p-10">{renderFeature()}</main>
+
+          <footer className="p-4 text-center text-gray-400 text-xs border-t">
+            <p>Built as a single-file React application. Persistent data uses **Firestore**.</p>
+          </footer>
+        </div>
+      )}
     </div>
   )
 }
