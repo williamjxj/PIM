@@ -300,9 +300,10 @@ const TaskManager = ({ userId, isAuthReady }: { userId: string | null; isAuthRea
     }
   }
 
-  if (!isAuthReady) {
-    return <div className="text-center p-8 text-gray-500">Authenticating user for private notes...</div>
-  }
+  // Show content immediately, authentication is optional for most features
+  // if (!isAuthReady) {
+  //   return <div className="text-center p-8 text-gray-500">Authenticating user for private notes...</div>
+  // }
 
   const tasksList = tasks.filter((t) => t.type === "task")
   const remindersList = tasks.filter((t) => t.type === "reminder")

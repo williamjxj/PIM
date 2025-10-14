@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { supabase } from './supabase'
+import { supabase, auth } from './supabase'
 import type { User } from '@supabase/supabase-js'
 
 export const useSupabase = () => {
@@ -24,13 +24,7 @@ export const useSupabase = () => {
         if (session?.user) {
           setUser(session.user)
         } else {
-          // Sign in anonymously if no user
-          const { data, error } = await supabase.auth.signInAnonymously()
-          if (data.user) {
-            setUser(data.user)
-          } else {
-            console.error('Anonymous sign-in failed:', error)
-          }
+          setUser(null)
         }
         setIsAuthReady(true)
       }
@@ -39,5 +33,10 @@ export const useSupabase = () => {
     return () => subscription.unsubscribe()
   }, [])
 
-  return { user, isAuthReady }
+  return {
+    user,
+    isAuthReady,
+    signIn: auth.signIn,
+    signOut: auth.signOut,
+  }
 }
