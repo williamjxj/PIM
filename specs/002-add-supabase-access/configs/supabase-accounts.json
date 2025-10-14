@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2025-10-14T00:00:00Z",
+  "notes": "This file was generated automatically. Keys and secrets are redacted. Mapping of emails to projects must be verified by account owners.",
+  "accounts": [
+    {
+      "email": "jxjwilliam@gmail.com",
+      "projects": [],
+      "notes": "No project attribution found in repository for this email. Verify with account owner."
+    },
+    {
+      "email": "williamjxj@gmail.com",
+      "projects": [],
+      "notes": "No project attribution found in repository for this email. Verify with account owner."
+    },
+    {
+      "email": "jxjwilliam@hotmail.com",
+      "projects": [],
+      "notes": "No project attribution found in repository for this email. Verify with account owner."
+    },
+    {
+      "email": "jxjwilliam@sina.com",
+      "projects": [],
+      "notes": "No project attribution found in repository for this email. Verify with account owner."
+    },
+    {
+      "email": "bestitconsulting@gmail.com",
+      "projects": [],
+      "notes": "No project attribution found in repository for this email. Verify with account owner."
+    }
+  ],
+  "discoveredProjects": [
+    {
+      "id": "rcrhosxqbhlserqaafsw",
+      "url": "https://rcrhosxqbhlserqaafsw.supabase.co",
+      "display_name": "repo-default",
+      "activity_status": "active",
+      "keys_present": {
+        "anon_key": true,
+        "service_role_key": true
+      },
+      "notes": "Keys present in local `.env.local` have been redacted for security. Confirm which account/email owns this project."
+    }
+  ],
+  "verificationRequired": true,
+  "verificationSteps": [
+    "Have each account owner sign in to Supabase and list their projects.",
+    "For each project, confirm ownership and add project-id and project display name here.",
+    "Do NOT paste secret keys into this file. If needed, record only presence or rotate keys and store securely in vault."
+  ]
+}
