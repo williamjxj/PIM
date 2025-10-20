@@ -49,6 +49,15 @@ R2_BUCKET_NAME=your_bucket_name_here
 # R2 Public URL (if you enabled public access)
 NEXT_PUBLIC_R2_PUBLIC_URL=https://pub-xxxxx.r2.dev
 
+# Supabase Configuration (required for authentication and storage features)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET=your-bucket-name
+
+# Optional: Server-side operations only
+# SECURITY WARNING: Never expose this key in client-side code
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
+
 # R2 Endpoint (your account endpoint)
 NEXT_PUBLIC_R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
 ```

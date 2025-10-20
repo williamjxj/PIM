@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Test coverage
+coverage/
+
+# Minified files
+*.min.js
+
+# Environment
+.env*
+!.env.sample
+
+# Cache and logs
+.cache/
+*.log

@@ -1,9 +1,52 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+function validateConfig() {
+  const requiredVars = {
+    'NEXT_PUBLIC_SUPABASE_URL': process.env.NEXT_PUBLIC_SUPABASE_URL,
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY': process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+  // Check for missing required variables
+  const missingVars = Object.entries(requiredVars)
+    .filter(([_, value]) => !value)
+    .map(([name]) => name)
+
+  if (missingVars.length > 0) {
+    throw new Error(
+      `Missing required Supabase configuration:\n` +
+      missingVars.map(name => `  - ${name}`).join('\n') +
+      `\n\nPlease check your .env.local file and ensure all required variables are set.`
+    )
+  }
+
+  // Validate URL format
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  try {
+    new URL(url!)
+  } catch {
+    throw new Error(
+      `Invalid NEXT_PUBLIC_SUPABASE_URL: "${url}"\n` +
+      `URL must be in the format: https://your-project.supabase.co`
+    )
+  }
+
+  // Validate key format (basic check)
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!anonKey?.includes('.')) {
+    throw new Error(
+      `Invalid NEXT_PUBLIC_SUPABASE_ANON_KEY format.\n` +
+      `Key should be a JWT token in the format: eyJ...`
+    )
+  }
+
+  return {
+    url: url!,
+    anonKey: anonKey!
+  }
+}
+
+const config = validateConfig()
+export const supabase = createClient(config.url, config.anonKey)
 
 export const auth = {
   signIn: async () => {

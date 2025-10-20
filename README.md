@@ -79,11 +79,213 @@ A comprehensive personal dashboard application that centralizes essential daily 
 
 ## 🔑 Environment Variables
 
-### Required
+### Local Development Setup
+
+1. Create your local environment file:
+
+   ```bash
+   cp .env.sample .env.local
+   ```
+
+2. Configure required variables:
+
+   ```bash
+   # Required for AI features
+   GEMINI_API_KEY=           # From Google AI Studio
+   
+   # Required for Supabase features
+   NEXT_PUBLIC_SUPABASE_URL=        # Your project URL (e.g., https://your-project.supabase.co)
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=   # Your project's anon/public key
+   
+   # Optional: For Supabase Storage/R2 features
+   NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET=  # Your storage bucket name
+   
+   # Optional: For server-side operations only
+   SUPABASE_SERVICE_ROLE_KEY=       # ⚠️ Server/CI environments only - never expose in client code
+   ```
+
+### Environment Variable Details
+
+#### Required Variables
+
 - `GEMINI_API_KEY` - Get from [Google AI Studio](https://makersuite.google.com/app/apikey)
   - **Important**: Do NOT use `NEXT_PUBLIC_` prefix to keep the API key secure on the server
 - `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Your Supabase anonymous key
+  - Format: `https://your-project.supabase.co`
+  - Found in: Project Settings → API → Project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Your Supabase anonymous/public key
+  - Found in: Project Settings → API → Project API keys
+  - Used for: Public client-side operations (auth, public data)
+
+#### Optional Variables
+
+- `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET` - Storage bucket name for R2 features
+  - Required if using image upload or storage features
+- `SUPABASE_SERVICE_ROLE_KEY` - Privileged server-side access key
+  - ⚠️ **Security Warning**: Never expose in client-side code or commit to repository
+  - Used only for: Server operations and CI/CD pipelines
+  - Found in: Project Settings → API → Project API keys (service_role)
+
+### Environment Security Notes
+
+1. Never commit `.env.local` to the repository
+2. Use different keys for development and production
+3. Rotate keys if they're ever exposed
+4. Keep service role key secure - only use in trusted server environments
+
+### Git Safety Best Practices
+
+1. Verify `.env.local` is in `.gitignore`:
+
+   ```bash
+   # Check if file is ignored
+   git check-ignore -v .env.local
+   
+   # If not ignored, ensure these lines are in .gitignore:
+   .env*
+   .env.local
+   ```
+
+2. Check for untracked environment files:
+
+   ```bash
+   # List all untracked env files
+   git ls-files --others --exclude-standard | grep "^\.env"
+   ```
+
+3. Scan for accidentally committed secrets:
+
+   ```bash
+   # Search git history for potential keys
+   git log -p | grep -i "supabase.*key"
+   ```
+
+4. If secrets are accidentally committed:
+
+   ```bash
+   # DO NOT just remove the secret - it remains in git history
+   # Instead:
+   1. Immediately rotate the exposed keys in Supabase dashboard
+   2. Contact your team lead or security team
+   3. Consider using BFG Repo-Cleaner to remove secrets from history
+   ```
+
+5. Safe practices:
+   - Use `.env.sample` as a template (no real values)
+   - Double-check `git status` before committing
+   - Consider using pre-commit hooks to catch secrets
+   - Never store environment files in cloud sync folders
+   - Use a password manager for team secret sharing
+
+### CI/CD Environment Setup
+
+1. **GitHub Actions**:
+   - Add secrets in repository settings:
+     - `SUPABASE_URL`
+     - `SUPABASE_ANON_KEY`
+     - `SUPABASE_SERVICE_ROLE_KEY` (if needed)
+   - Reference in workflow:
+
+     ```yaml
+     env:
+       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+     ```
+
+2. **Vercel**:
+   - Add environment variables in project settings
+   - Mark service role key as Production Only
+   - Use Vercel CLI for local development:
+
+     ```bash
+     vercel env pull .env.local
+     ```
+
+3. **Other CI Platforms**:
+   - Use secure environment variable storage
+   - Mask variables in CI logs
+   - Restrict environment access to protected branches
+   - See `specs/002-add-supabase-access/examples/ci-config-examples.md` for more examples
+
+### Environment Separation
+
+1. **Development**:
+   - Use `.env.local` with development project
+   - Local-only features enabled
+   - Debug logging active
+
+2. **Staging/CI**:
+   - Dedicated test project
+   - Full access for integration tests
+   - Service role key available
+
+3. **Production**:
+   - Restricted permissions
+   - Service role key only on backend
+   - Enhanced security policies
+
+### Shell-Specific Environment Setup
+
+1. **Bash/Zsh**:
+
+   ```bash
+   # Export variables for current session
+   export $(cat .env.local | grep -v '^#' | xargs)
+   
+   # Or source in your shell config
+   source .env.local
+   ```
+
+2. **Fish**:
+
+   ```fish
+   # Export variables for current session
+   for line in (cat .env.local | grep -v '^#')
+     set -l key (echo $line | cut -d '=' -f 1)
+     set -l value (echo $line | cut -d '=' -f 2-)
+     set -gx $key $value
+   end
+   ```
+
+3. **PowerShell**:
+
+   ```powershell
+   # Load .env.local content
+   Get-Content .env.local | Where-Object { $_ -notmatch '^#' } | ForEach-Object {
+     $key, $value = $_ -split '=', 2
+     [Environment]::SetEnvironmentVariable($key, $value)
+   }
+   ```
+
+### Common Error Messages & Solutions
+
+1. **Missing Configuration**:
+
+   ```plaintext
+   Error: Missing required Supabase configuration:
+   - NEXT_PUBLIC_SUPABASE_URL
+   - NEXT_PUBLIC_SUPABASE_ANON_KEY
+   ```
+
+   Solution: Copy `.env.sample` to `.env.local` and fill in your project values.
+
+2. **Invalid URL Format**:
+
+   ```plaintext
+   Error: Invalid NEXT_PUBLIC_SUPABASE_URL
+   URL must be in the format: https://your-project.supabase.co
+   ```
+
+   Solution: Check your project URL in the Supabase dashboard.
+
+3. **Invalid Key Format**:
+
+   ```plaintext
+   Error: Invalid NEXT_PUBLIC_SUPABASE_ANON_KEY format
+   ```
+
+   Solution: Ensure you're using the correct key from Project Settings → API.
 
 ## 🔒 Security
 

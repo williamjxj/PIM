@@ -14,6 +14,7 @@ const routes = [
   { path: '/news', label: 'News' },
   { path: '/media', label: 'Media' },
   { path: '/map', label: 'Address Map' },
+  { path: '/supabase', label: 'Supabase' },
 ];
 
 export function MainNav() {
