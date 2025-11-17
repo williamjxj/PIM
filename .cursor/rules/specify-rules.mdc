@@ -1,0 +1,24 @@
+# bestitconsulting Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2025-10-20
+
+## Active Technologies
+- TypeScript, Next.js (App Router) + Next.js Image component, Tailwind CSS, shadcn/ui; Cloudflare R2 (public bucket via CDN) (001-cloudflare-r2-cdn)
+- TypeScript 5 with Next.js 15.2.4 (002-tech-showcase-redesign)
+- N/A (static content) (002-tech-showcase-redesign)
+- TypeScript 5 with Next.js 15.2.4 + Next.js Image component, Cloudflare R2 CDN, Tailwind CSS (003-r2-media-bucket)
+- Cloudflare R2 bucket for media assets (003-r2-media-bucket)
+
+## Commands
+npm test && npm run lint
+
+## Code Style
+TypeScript, Next.js (App Router): Follow standard conventions
+
+## Recent Changes
+- 003-r2-media-bucket: Added TypeScript 5 with Next.js 15.2.4 + Next.js Image component, Cloudflare R2 CDN, Tailwind CSS
+- 002-tech-showcase-redesign: Added TypeScript 5 with Next.js 15.2.4
+- 001-cloudflare-r2-cdn: Added TypeScript, Next.js (App Router) + Next.js Image component, Tailwind CSS, shadcn/ui; Cloudflare R2 (public bucket via CDN)
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->
